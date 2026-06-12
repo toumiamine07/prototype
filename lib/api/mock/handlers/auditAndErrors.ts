@@ -1,0 +1,156 @@
+// lib/api/mock/handlers/auditAndErrors.ts
+//
+// Per-domain slab of the original `lib/api/mock/handlers.ts` monolith.
+// Function bodies are preserved verbatim (including the load-bearing
+// `// AUDIT: kind=...` comment markers per the project's marker
+// convention). The `mockClient` facade barrel in `../handlers.ts`
+// re-exports everything from this file so existing call sites
+// (`import { mockClient } from "@/lib/api/mock/handlers"`) keep working
+// without modification.
+
+import type {
+  AuditEvent,
+  AuditEventFilters,
+  Bid,
+  BidFollowUpBubble,
+  BidStatus,
+  BidStatusTransition,
+  Document,
+  DocumentParentType,
+  Notification,
+  Reminder,
+  Company,
+  CompanyDomain,
+  CompanyOffice,
+  CompanyType,
+  Contact,
+  ContactCompanyRelationship,
+  ContactType,
+  CrmNote,
+  CrmNoteEntityType,
+  EffectivePermission,
+  ErrorLog,
+  ErrorLogFilters,
+  Invitation,
+  MatchConfidence,
+  Office,
+  OfficeNote,
+  OfficeType,
+  OnboardingStep,
+  Opportunity,
+  OpportunityStatus,
+  Organization,
+  OrgOnboardingDraft,
+  PermissionState,
+  PermissionTemplate,
+  RFQ,
+  RFQDecision,
+  StaffContact,
+  StaffNote,
+  StaffProfile,
+  StaffRole,
+  User,
+  UserAccountState,
+  UserNotificationPreferences,
+  UserPermissionOverride,
+} from "@/lib/api/types";
+import type { PermissionId } from "@/lib/api/permissions";
+import { getEffectivePermissions } from "@/lib/permissions/resolve";
+import { userStore } from "@/lib/api/mock/stores/userStore";
+import { orgStore } from "@/lib/api/mock/stores/orgStore";
+import { invitationStore } from "@/lib/api/mock/stores/invitationStore";
+import { permissionTemplateStore } from "@/lib/api/mock/stores/permissionTemplateStore";
+import { userPermissionOverrideStore } from "@/lib/api/mock/stores/userPermissionOverrideStore";
+import {
+  officeStore,
+  type AddOfficeInput,
+  type UpdateOfficePatch,
+} from "@/lib/api/mock/stores/officeStore";
+import { officeTypeStore } from "@/lib/api/mock/stores/officeTypeStore";
+import {
+  officeNoteStore,
+  type AddOfficeNoteInput,
+} from "@/lib/api/mock/stores/officeNoteStore";
+import { contactStore } from "@/lib/api/mock/stores/contactStore";
+import { staffProfileStore } from "@/lib/api/mock/stores/staffProfileStore";
+import {
+  listStaffProjections,
+  getStaffProjection,
+} from "@/lib/api/mock/stores/staffProjection";
+import { staffRoleStore } from "@/lib/api/mock/stores/staffRoleStore";
+import {
+  staffNoteStore,
+  type AddStaffNoteInput,
+} from "@/lib/api/mock/stores/staffNoteStore";
+import { contactTypeStore } from "@/lib/api/mock/stores/contactTypeStore";
+import { companyStore } from "@/lib/api/mock/stores/companyStore";
+import { companyTypeStore } from "@/lib/api/mock/stores/companyTypeStore";
+import { companyOfficeStore } from "@/lib/api/mock/stores/companyOfficeStore";
+import { companyDomainStore } from "@/lib/api/mock/stores/companyDomainStore";
+import { contactCompanyRelationshipStore } from "@/lib/api/mock/stores/contactCompanyRelationshipStore";
+import { crmNoteStore } from "@/lib/api/mock/stores/crmNoteStore";
+import { CONTACT_TYPE_STAFF_ID } from "@/lib/api/mock/fixtures/contactTypeFixtures";
+import { rfqStore } from "@/lib/api/mock/stores/rfqStore";
+import { opportunityStore } from "@/lib/api/mock/stores/opportunityStore";
+import { bidStore } from "@/lib/api/mock/stores/bidStore";
+import { documentStore } from "@/lib/api/mock/stores/documentStore";
+import { bidFollowUpBubbleStore } from "@/lib/api/mock/stores/bidFollowUpBubbleStore";
+import { reminderStore } from "@/lib/api/mock/stores/reminderStore";
+import { notificationStore } from "@/lib/api/mock/stores/notificationStore";
+import { bidStatusTransitionStore } from "@/lib/api/mock/stores/bidStatusTransitionStore";
+import { onboardingStore } from "@/lib/api/mock/stores/onboardingStore";
+import { computeRank } from "@/lib/rfq/rank";
+import { COMPANY_TYPE_GENERAL_CONTRACTOR_ID } from "@/lib/api/mock/fixtures/companyTypeFixtures";
+import { CONTACT_TYPE_CLIENT_ID } from "@/lib/api/mock/fixtures/contactTypeFixtures";
+import { auditStore } from "@/lib/api/mock/stores/auditStore";
+import { errorStore } from "@/lib/api/mock/stores/errorStore";
+import { emitAudit } from "@/lib/audit/emit";
+import {
+  fireNotification,
+  fireNotificationToMany,
+} from "@/lib/notifications/fire";
+import {
+  ok,
+  resolveLinkedUserIdForContact,
+  resolveBidTeamUserIds,
+} from "./shared";
+
+// ---------- Audit events (Slice 6 — read-only) ---------------------------
+//
+// Slice 6 / Phase 0 ships READ handlers only. Writes go through
+// `emitAudit(...)` in `lib/audit/emit.ts` (called by Slice 7+
+// mutation handlers going forward). NO new AUDIT comment markers in
+// this section — these are queries.
+//
+// Results are returned newest-first. Pagination is left to consumers
+// (Phase 1 viewer + hooks): the handler returns the full filtered set;
+// the page slices for "Load more".
+
+export function listAuditEvents(
+  filters: AuditEventFilters = {},
+): Promise<AuditEvent[]> {
+  const all = auditStore.getFiltered(filters);
+  // Newest first.
+  const sorted = [...all].sort((a, b) =>
+    a.timestamp < b.timestamp ? 1 : a.timestamp > b.timestamp ? -1 : 0,
+  );
+  return ok(sorted);
+}
+
+export function getAuditEvent(id: string): Promise<AuditEvent | null> {
+  return ok(auditStore.getById(id) ?? null);
+}
+
+// ---------- Error logs (Slice 6 — read-only) -----------------------------
+
+export function listErrorLogs(filters: ErrorLogFilters = {}): Promise<ErrorLog[]> {
+  const all = errorStore.getFiltered(filters);
+  const sorted = [...all].sort((a, b) =>
+    a.timestamp < b.timestamp ? 1 : a.timestamp > b.timestamp ? -1 : 0,
+  );
+  return ok(sorted);
+}
+
+export function getErrorLog(id: string): Promise<ErrorLog | null> {
+  return ok(errorStore.getById(id) ?? null);
+}

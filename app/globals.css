@@ -1,0 +1,192 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-status-won: var(--status-won);
+  --color-status-won-foreground: var(--status-won-foreground);
+  --color-status-lost: var(--status-lost);
+  --color-status-lost-foreground: var(--status-lost-foreground);
+  --color-status-in-progress: var(--status-in-progress);
+  --color-status-in-progress-foreground: var(--status-in-progress-foreground);
+  --color-status-draft: var(--status-draft);
+  --color-status-draft-foreground: var(--status-draft-foreground);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-foreground: var(--status-warning-foreground);
+  --color-status-info: var(--status-info);
+  --color-status-info-foreground: var(--status-info-foreground);
+  --color-nda: var(--nda);
+  --color-nda-foreground: var(--nda-foreground);
+}
+
+:root {
+  /* Surfaces */
+  --background: oklch(0.985 0.003 80);      /* warm off-white paper */
+  --foreground: oklch(0.18 0.01 250);       /* near-black, faint steel-blue cast */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.01 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.01 250);
+
+  /* Brand */
+  --primary: oklch(0.55 0.19 27);           /* Red Cedar industrial red (~#C8202B) */
+  --primary-foreground: oklch(0.985 0.003 80);
+
+  /* Neutrals — cool steel grays */
+  --secondary: oklch(0.955 0.004 250);      /* sheet-metal off-gray */
+  --secondary-foreground: oklch(0.22 0.01 250);
+  --muted: oklch(0.955 0.004 250);
+  --muted-foreground: oklch(0.5 0.01 250);  /* readable secondary text */
+  --accent: oklch(0.955 0.004 250);
+  --accent-foreground: oklch(0.22 0.01 250);
+
+  /* Feedback */
+  --destructive: oklch(0.55 0.19 27);       /* aligned with brand red */
+  --border: oklch(0.91 0.005 250);
+  --input: oklch(0.91 0.005 250);
+  --ring: oklch(0.62 0.14 27 / 60%);        /* red focus ring at lower chroma */
+
+  /* Charts — steel + red accents */
+  --chart-1: oklch(0.55 0.19 27);
+  --chart-2: oklch(0.45 0.02 250);
+  --chart-3: oklch(0.65 0.02 250);
+  --chart-4: oklch(0.78 0.01 250);
+  --chart-5: oklch(0.35 0.01 250);
+
+  --radius: 0.5rem;                          /* tighter, more industrial */
+
+  /* Sidebar — graphite rail, white-on-dark nav, red active accent */
+  --sidebar: oklch(0.22 0.008 250);                       /* graphite */
+  --sidebar-foreground: oklch(0.92 0.003 80);             /* warm off-white text */
+  --sidebar-primary: oklch(0.55 0.19 27);                 /* red — active/brand */
+  --sidebar-primary-foreground: oklch(0.985 0.003 80);
+  --sidebar-accent: oklch(0.28 0.008 250);                /* hover row */
+  --sidebar-accent-foreground: oklch(0.985 0.003 80);
+  --sidebar-border: oklch(0.32 0.008 250);
+  --sidebar-ring: oklch(0.62 0.14 27 / 60%);
+
+  /* Semantic status tokens (Slice 9.5) */
+  --status-won: oklch(0.62 0.13 150);          /* green */
+  --status-won-foreground: oklch(0.99 0.01 150);
+  --status-lost: oklch(0.55 0.01 250);         /* muted gray */
+  --status-lost-foreground: oklch(0.985 0.003 80);
+  --status-in-progress: oklch(0.55 0.19 27);   /* brand red — active work */
+  --status-in-progress-foreground: oklch(0.985 0.003 80);
+  --status-draft: oklch(0.85 0.005 250);       /* light steel */
+  --status-draft-foreground: oklch(0.28 0.01 250);
+  --status-warning: oklch(0.74 0.15 75);       /* amber */
+  --status-warning-foreground: oklch(0.2 0.05 75);
+  --status-info: oklch(0.58 0.1 240);          /* steel blue */
+  --status-info-foreground: oklch(0.985 0.003 80);
+  --nda: oklch(0.55 0.19 27);                  /* red — NDA chip / banner */
+  --nda-foreground: oklch(0.985 0.003 80);
+}
+
+.dark {
+  --background: oklch(0.16 0.008 250);
+  --foreground: oklch(0.95 0.003 80);
+  --card: oklch(0.22 0.008 250);
+  --card-foreground: oklch(0.95 0.003 80);
+  --popover: oklch(0.22 0.008 250);
+  --popover-foreground: oklch(0.95 0.003 80);
+
+  --primary: oklch(0.62 0.18 27);
+  --primary-foreground: oklch(0.985 0.003 80);
+
+  --secondary: oklch(0.28 0.008 250);
+  --secondary-foreground: oklch(0.95 0.003 80);
+  --muted: oklch(0.28 0.008 250);
+  --muted-foreground: oklch(0.72 0.005 250);
+  --accent: oklch(0.28 0.008 250);
+  --accent-foreground: oklch(0.95 0.003 80);
+
+  --destructive: oklch(0.65 0.18 27);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.62 0.14 27 / 60%);
+
+  --chart-1: oklch(0.62 0.18 27);
+  --chart-2: oklch(0.72 0.01 250);
+  --chart-3: oklch(0.55 0.01 250);
+  --chart-4: oklch(0.4 0.01 250);
+  --chart-5: oklch(0.85 0.01 250);
+
+  --sidebar: oklch(0.14 0.008 250);
+  --sidebar-foreground: oklch(0.95 0.003 80);
+  --sidebar-primary: oklch(0.62 0.18 27);
+  --sidebar-primary-foreground: oklch(0.985 0.003 80);
+  --sidebar-accent: oklch(0.22 0.008 250);
+  --sidebar-accent-foreground: oklch(0.95 0.003 80);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.62 0.14 27 / 60%);
+
+  --status-won: oklch(0.68 0.13 150);
+  --status-won-foreground: oklch(0.12 0.02 150);
+  --status-lost: oklch(0.5 0.01 250);
+  --status-lost-foreground: oklch(0.95 0.003 80);
+  --status-in-progress: oklch(0.62 0.18 27);
+  --status-in-progress-foreground: oklch(0.985 0.003 80);
+  --status-draft: oklch(0.35 0.005 250);
+  --status-draft-foreground: oklch(0.85 0.005 250);
+  --status-warning: oklch(0.78 0.15 75);
+  --status-warning-foreground: oklch(0.2 0.05 75);
+  --status-info: oklch(0.65 0.1 240);
+  --status-info-foreground: oklch(0.985 0.003 80);
+  --nda: oklch(0.62 0.18 27);
+  --nda-foreground: oklch(0.985 0.003 80);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
